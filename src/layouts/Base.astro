@@ -1,4 +1,5 @@
 ---
+import { B } from "../lib/base";
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/inter";
 import "../styles/global.css";
@@ -12,11 +13,11 @@ interface Props {
 const { title, description = profile.tagline } = Astro.props;
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
 const path = Astro.url.pathname;
-const isHome = path === "/" || path === "";
+const isHome = path.replace(/\/$/, "") === B;
 const nav = [
-  { href: "/#work", label: "Work" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
+  { href: `${B}/#work`, label: "Work" },
+  { href: `${B}/#about`, label: "About" },
+  { href: `${B}/#contact`, label: "Contact" },
 ];
 ---
 
@@ -25,7 +26,7 @@ const nav = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${B}/favicon.svg`} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
@@ -37,8 +38,8 @@ const nav = [
     <div class="progress" aria-hidden="true"><span data-progress></span></div>
     <header class="topbar" data-topbar>
       <div class="wrap bar">
-        <a class="brand" href="/">
-          <img src="/favicon.svg" alt="" width="30" height="30" />
+        <a class="brand" href={`${B}/`}>
+          <img src={`${B}/favicon.svg`} alt="" width="30" height="30" />
           <span>{profile.name}</span>
         </a>
         <nav aria-label="Main">

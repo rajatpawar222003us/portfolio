@@ -1,4 +1,5 @@
 ---
+import { B } from "../../lib/base";
 import Base from "../../layouts/Base.astro";
 import Hero from "../../components/Hero.astro";
 import Shot from "../../components/Shot.astro";
@@ -15,7 +16,7 @@ const lede =
 
 <Base title="AI Datacenter Load Growth in PJM" description={lede}>
   <Hero compact variant="energy">
-    <a class="back" href="/#work">← All projects</a>
+    <a class="back" href={`${B}/#work`}>← All projects</a>
     <p class="eyebrow top">Case study · Energy · Causal analysis and forecasting</p>
     <h1>AI Datacenter Load Growth in PJM</h1>
     <p class="question">Is AI datacenter growth showing up in real electricity demand?</p>
@@ -161,8 +162,8 @@ const lede =
   </section>
 
   <nav class="pager wrap" aria-label="More work">
-    <a class="card" href="/#work"><span class="dir">← Back to</span><span class="pname">All projects</span></a>
-    <a class="card right" href="/projects/toledo-atlas"><span class="dir">Next project →</span><span class="pname">Toledo Atlas<img src="/emblems/atlas.svg" alt="" width="32" height="32" /></span></a>
+    <a class="card" href={`${B}/#work`}><span class="dir">← Back to</span><span class="pname">All projects</span></a>
+    <a class="card right" href={`${B}/projects/toledo-atlas`}><span class="dir">Next project →</span><span class="pname">Toledo Atlas<img src={`${B}/emblems/atlas.svg`} alt="" width="32" height="32" /></span></a>
   </nav>
 </Base>
 

@@ -1,4 +1,5 @@
 ---
+import { B } from "../lib/base";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
@@ -26,7 +27,7 @@ const principles = [
       <h1>Hi, I'm Rajat.<br /><span class="accent">I turn data into tools</span> people can actually use.</h1>
       <p class="lede">{profile.tagline}</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="/projects/toledo-atlas">See the Toledo Atlas →</a>
+        <a class="btn btn-primary" href={`${B}/projects/toledo-atlas`}>See the Toledo Atlas →</a>
         <a class="btn btn-ghost" href="#contact">Get in touch</a>
       </div>
       <ul class="facts">
@@ -36,9 +37,9 @@ const principles = [
       </ul>
     </div>
     <div class="collage" aria-hidden="true">
-      <a class="c c1" href="/projects/toledo-atlas" tabindex="-1"><Image src={shot("traffic-safety/hero")} alt="" widths={[560]} sizes="440px" /></a>
-      <a class="c c2" href="/projects/pjm-datacenter-load" tabindex="-1"><Image src={shot("pjm/ov_rings")} alt="" widths={[640]} sizes="460px" /></a>
-      <a class="c c3" href="/projects/toledo-atlas/explorer" tabindex="-1"><Image src={shot("explorer/rankcard")} alt="" widths={[600]} sizes="400px" /></a>
+      <a class="c c1" href={`${B}/projects/toledo-atlas`} tabindex="-1"><Image src={shot("traffic-safety/hero")} alt="" widths={[560]} sizes="440px" /></a>
+      <a class="c c2" href={`${B}/projects/pjm-datacenter-load`} tabindex="-1"><Image src={shot("pjm/ov_rings")} alt="" widths={[640]} sizes="460px" /></a>
+      <a class="c c3" href={`${B}/projects/toledo-atlas/explorer`} tabindex="-1"><Image src={shot("explorer/rankcard")} alt="" widths={[600]} sizes="400px" /></a>
       <span class="tagpill t1">Toledo Atlas</span>
       <span class="tagpill t2">PJM load growth</span>
     </div>
@@ -55,14 +56,14 @@ const principles = [
         <p class="lede">Each case study shows the real app tab by tab, with what every screen does and what to look for.</p>
       </div>
 
-      <a class="feature card reveal" href="/projects/toledo-atlas">
+      <a class="feature card reveal" href={`${B}/projects/toledo-atlas`}>
         <div class="feature-text">
           <p class="tag">Flagship · Civic data · {atlasSteps} walkthrough steps</p>
           <h3>Toledo Atlas</h3>
           <p class="feature-q">Seven apps about living in Toledo, each answering its own question, plus the findings that only appear when you read them together.</p>
           <div class="dock" aria-label="Apps in the Atlas">
             {apps.map((a) => (
-              <img src={`/emblems/${a.emblem}.svg`} alt={a.name} title={a.name} width="44" height="44" />
+              <img src={`${B}/emblems/${a.emblem}.svg`} alt={a.name} title={a.name} width="44" height="44" />
             ))}
           </div>
           <div class="fstats">
@@ -84,12 +85,12 @@ const principles = [
         <span class="jump-label">Jump to an app walkthrough</span>
         <ul>
           {apps.map((a) => (
-            <li><a href={`/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}><img src={`/emblems/${a.emblem}.svg`} alt="" width="24" height="24" />{a.name.replace("Toledo ", "")}</a></li>
+            <li><a href={`${B}/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}><img src={`${B}/emblems/${a.emblem}.svg`} alt="" width="24" height="24" />{a.name.replace("Toledo ", "")}</a></li>
           ))}
         </ul>
       </div>
 
-      <a class="feature energy card reveal" href={`/projects/${pjm.slug}`}>
+      <a class="feature energy card reveal" href={`${B}/projects/${pjm.slug}`}>
         <div class="feature-img">
           <Image src={shot("pjm/cf_aep")} alt="AEP's actual demand pulling above its pre-2023 counterfactual" widths={[560, 900, 1200]} sizes="(max-width: 900px) 100vw, 640px" />
         </div>

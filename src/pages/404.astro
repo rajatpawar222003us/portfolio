@@ -1,4 +1,5 @@
 ---
+import { B } from "../lib/base";
 import Base from "../layouts/Base.astro";
 import Hero from "../components/Hero.astro";
 ---
@@ -8,6 +9,6 @@ import Hero from "../components/Hero.astro";
     <p class="eyebrow">404 · Off the map</p>
     <h1>This page isn't on the map.</h1>
     <p class="lede">Maybe the link moved. The compass still points home.</p>
-    <p style="margin-top:28px"><a class="btn btn-primary" href="/">Back to the homepage →</a></p>
+    <p style="margin-top:28px"><a class="btn btn-primary" href={`${B}/`}>Back to the homepage →</a></p>
   </Hero>
 </Base>

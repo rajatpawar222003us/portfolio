@@ -1,4 +1,5 @@
 ---
+import { B } from "../../../lib/base";
 import Base from "../../../layouts/Base.astro";
 import Hero from "../../../components/Hero.astro";
 import AtlasNav from "../../../components/AtlasNav.astro";
@@ -20,9 +21,9 @@ const total = app.chapters.reduce((a, c) => a + c.steps.length, 0);
 
 <Base title={app.name} description={app.lede}>
   <Hero compact>
-    <a class="back" href="/projects/toledo-atlas">← Toledo Atlas</a>
+    <a class="back" href={`${B}/projects/toledo-atlas`}>← Toledo Atlas</a>
     <div class="head">
-      <img class="emblem" src={`/emblems/${app.emblem}.svg`} alt="" width="76" height="76" />
+      <img class="emblem" src={`${B}/emblems/${app.emblem}.svg`} alt="" width="76" height="76" />
       <div>
         <p class="eyebrow">Toledo Atlas · App walkthrough</p>
         <h1>{app.name}</h1>
@@ -71,20 +72,20 @@ const total = app.chapters.reduce((a, c) => a + c.steps.length, 0);
 
   <nav class="pager wrap" aria-label="Other apps">
     {prev ? (
-      <a class="card" href={`/projects/toledo-atlas/${prev.slug}`}>
+      <a class="card" href={`${B}/projects/toledo-atlas/${prev.slug}`}>
         <span class="dir">← Previous app</span>
-        <span class="pname"><img src={`/emblems/${prev.emblem}.svg`} alt="" width="32" height="32" />{prev.name}</span>
+        <span class="pname"><img src={`${B}/emblems/${prev.emblem}.svg`} alt="" width="32" height="32" />{prev.name}</span>
       </a>
     ) : (
-      <a class="card" href="/projects/toledo-atlas"><span class="dir">← Back to</span><span class="pname"><img src="/emblems/atlas.svg" alt="" width="32" height="32" />Atlas overview</span></a>
+      <a class="card" href={`${B}/projects/toledo-atlas`}><span class="dir">← Back to</span><span class="pname"><img src={`${B}/emblems/atlas.svg`} alt="" width="32" height="32" />Atlas overview</span></a>
     )}
     {next ? (
-      <a class="card right" href={`/projects/toledo-atlas/${next.slug}`}>
+      <a class="card right" href={`${B}/projects/toledo-atlas/${next.slug}`}>
         <span class="dir">Next app →</span>
-        <span class="pname">{next.name}<img src={`/emblems/${next.emblem}.svg`} alt="" width="32" height="32" /></span>
+        <span class="pname">{next.name}<img src={`${B}/emblems/${next.emblem}.svg`} alt="" width="32" height="32" /></span>
       </a>
     ) : (
-      <a class="card right" href="/projects/toledo-atlas#meet"><span class="dir">Next →</span><span class="pname">Where the apps meet<img src="/emblems/atlas.svg" alt="" width="32" height="32" /></span></a>
+      <a class="card right" href={`${B}/projects/toledo-atlas#meet`}><span class="dir">Next →</span><span class="pname">Where the apps meet<img src={`${B}/emblems/atlas.svg`} alt="" width="32" height="32" /></span></a>
     )}
   </nav>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import { B } from "../../../lib/base";
 import { Image } from "astro:assets";
 import Base from "../../../layouts/Base.astro";
 import Hero from "../../../components/Hero.astro";
@@ -13,9 +14,9 @@ const allSteps = apps.reduce((n, a) => n + steps(a), 0);
 
 <Base title="Toledo Atlas" description={atlasIntro.lede}>
   <Hero compact>
-    <a class="back" href="/#work">← All projects</a>
+    <a class="back" href={`${B}/#work`}>← All projects</a>
     <div class="head">
-      <img class="emblem" src="/emblems/atlas.svg" alt="" width="84" height="84" />
+      <img class="emblem" src={`${B}/emblems/atlas.svg`} alt="" width="84" height="84" />
       <div>
         <p class="eyebrow">Case study · Civic data · 2026</p>
         <h1>Toledo Atlas</h1>
@@ -34,7 +35,7 @@ const allSteps = apps.reduce((n, a) => n + steps(a), 0);
       <li><strong>{allSteps}</strong><span>walkthrough steps with screenshots</span></li>
     </ul>
     <div class="ctas">
-      <a class="btn btn-primary" href="/projects/toledo-atlas/explorer">Start with the Explorer walkthrough →</a>
+      <a class="btn btn-primary" href={`${B}/projects/toledo-atlas/explorer`}>Start with the Explorer walkthrough →</a>
       <a class="btn btn-ghost" href="#meet">Where the apps meet</a>
     </div>
   </Hero>
@@ -91,10 +92,10 @@ const allSteps = apps.reduce((n, a) => n + steps(a), 0);
         <p class="lede">Each has a step-by-step walkthrough with screenshots. Explorer is the largest, so start there.</p>
       </div>
 
-      <a class="feat card reveal" href={`/projects/toledo-atlas/${explorer.slug}`} style={`--accent:${explorer.accent}`}>
+      <a class="feat card reveal" href={`${B}/projects/toledo-atlas/${explorer.slug}`} style={`--accent:${explorer.accent}`}>
         <div class="feat-img"><Image src={shot("explorer/results")} alt="Explorer's ranked neighborhood results beside a match map" widths={[700, 1100]} sizes="(max-width: 900px) 100vw, 620px" /></div>
         <div class="feat-text">
-          <div class="app-head"><img src={`/emblems/${explorer.emblem}.svg`} alt="" width="52" height="52" /><span class="tag">The flagship app</span></div>
+          <div class="app-head"><img src={`${B}/emblems/${explorer.emblem}.svg`} alt="" width="52" height="52" /><span class="tag">The flagship app</span></div>
           <h3>{explorer.name}</h3>
           <p class="q">{explorer.question}</p>
           <p>{explorer.lede}</p>
@@ -105,10 +106,10 @@ const allSteps = apps.reduce((n, a) => n + steps(a), 0);
 
       <div class="grid">
         {rest.map((a) => (
-          <a class="app card reveal" href={`/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}>
+          <a class="app card reveal" href={`${B}/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}>
             <div class="app-img"><Image src={shot(`${a.slug}/hero`)} alt="" widths={[500, 800]} sizes="(max-width: 760px) 100vw, 420px" /><span class="count">{steps(a)} steps</span></div>
             <div class="app-body">
-              <div class="app-head"><img src={`/emblems/${a.emblem}.svg`} alt="" width="40" height="40" /><h3>{a.name}</h3></div>
+              <div class="app-head"><img src={`${B}/emblems/${a.emblem}.svg`} alt="" width="40" height="40" /><h3>{a.name}</h3></div>
               <p class="q">{a.question}</p>
               <p class="stat"><strong>{a.stats[0].value}</strong> <span>{a.stats[0].label}</span></p>
               <span class="go">Walkthrough →</span>
@@ -183,8 +184,8 @@ const allSteps = apps.reduce((n, a) => n + steps(a), 0);
   </section>
 
   <nav class="pager wrap" aria-label="More work">
-    <a class="card" href="/#work"><span class="dir">← Back to</span><span class="pname">All projects</span></a>
-    <a class="card right" href="/projects/pjm-datacenter-load"><span class="dir">Next project →</span><span class="pname">AI Datacenter Load Growth in PJM</span></a>
+    <a class="card" href={`${B}/#work`}><span class="dir">← Back to</span><span class="pname">All projects</span></a>
+    <a class="card right" href={`${B}/projects/pjm-datacenter-load`}><span class="dir">Next project →</span><span class="pname">AI Datacenter Load Growth in PJM</span></a>
   </nav>
 </Base>
 
