@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Toledo Bus Stops">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3b2e"/><stop offset=".6" stop-color="#14805e"/><stop offset="1" stop-color="#8fbf45"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <circle cx="54" cy="10" r="16" fill="#fff" fill-opacity=".09"/>
+  <rect x="22" y="14" width="3.400" height="30" rx="1.200" fill="#fff"/>
+  <circle cx="23.700" cy="17" r="9" fill="#f4c430"/>
+  <path d="M20 14.500h7.400a1 1 0 0 1 1 1v3.800a1 1 0 0 1-1 1H20a1 1 0 0 1-1-1v-3.800a1 1 0 0 1 1-1zM20.500 20.300v1.300M27 20.300v1.300M19 17.300h9.400" stroke="#0d3b2e" stroke-width="1.100" fill="none" stroke-linecap="round"/>
+  <path d="M0 44h30l10 8h24v12H0z" fill="#e7efe6"/>
+  <path d="M30 44l10 8" stroke="#f4c430" stroke-width="2.600" stroke-linecap="round"/>
+  <g fill="#c6d3c4"><rect x="4" y="49" width="7" height="2" rx="1"/><rect x="15" y="49" width="7" height="2" rx="1"/><rect x="45" y="57" width="7" height="2" rx="1"/></g>
+</svg>

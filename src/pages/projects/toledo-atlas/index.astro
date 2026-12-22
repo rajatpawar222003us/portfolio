@@ -1,0 +1,296 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../../layouts/Base.astro";
+import Hero from "../../../components/Hero.astro";
+import AtlasNav from "../../../components/AtlasNav.astro";
+import Shot from "../../../components/Shot.astro";
+import { apps, findings, atlasIntro } from "../../../data/atlas";
+import { shot } from "../../../lib/shots";
+const [explorer, ...rest] = apps;
+const steps = (a: (typeof apps)[number]) => a.chapters.reduce((n, c) => n + c.steps.length, 0);
+const allSteps = apps.reduce((n, a) => n + steps(a), 0);
+---
+
+<Base title="Toledo Atlas" description={atlasIntro.lede}>
+  <Hero compact>
+    <a class="back" href="/#work">← All projects</a>
+    <div class="head">
+      <img class="emblem" src="/emblems/atlas.svg" alt="" width="84" height="84" />
+      <div>
+        <p class="eyebrow">Case study · Civic data · 2026</p>
+        <h1>Toledo Atlas</h1>
+      </div>
+    </div>
+    <p class="lede">{atlasIntro.lede}</p>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Data, analysis, design and engineering</dd></div>
+      <div><dt>Stack</dt><dd>Python, GeoPandas, H3, LightGBM, FastAPI, React, Leaflet</dd></div>
+      <div><dt>Data</dt><dd>City of Toledo, Lucas County, TARTA, Census, HUD, ODOT, FEMA, Eviction Lab, OSM</dd></div>
+    </dl>
+    <ul class="hstats">
+      <li><strong>7</strong><span>apps, each answering one question</span></li>
+      <li><strong>205,325</strong><span>property records in Explorer</span></li>
+      <li><strong>{findings.length}</strong><span>findings that need more than one app</span></li>
+      <li><strong>{allSteps}</strong><span>walkthrough steps with screenshots</span></li>
+    </ul>
+    <div class="ctas">
+      <a class="btn btn-primary" href="/projects/toledo-atlas/explorer">Start with the Explorer walkthrough →</a>
+      <a class="btn btn-ghost" href="#meet">Where the apps meet</a>
+    </div>
+  </Hero>
+  <AtlasNav current="" />
+
+  <section class="tight">
+    <div class="wrap">
+      <div class="intro-grid reveal">
+        <figure>
+          <Shot src={shot("atlas/hero")} alt="The Toledo Atlas front door: an illustrated header with a dock of seven app icons" label="Toledo Atlas" eager sizes="(max-width: 1100px) 100vw, 900px" />
+          <figcaption>The Atlas is the front door. Each icon opens its app.</figcaption>
+        </figure>
+        <aside class="toc card">
+          <p class="toc-head">On this page</p>
+          <ol>
+            <li><a href="#problem"><span>01</span><b>The problem</b></a></li>
+            <li><a href="#suite"><span>02</span><b>Seven apps, seven questions</b></a></li>
+            <li><a href="#meet"><span>03</span><b>Where the apps meet</b></a></li>
+            <li><a href="#rigor"><span>04</span><b>Honest about the data</b></a></li>
+            <li><a href="#build"><span>05</span><b>How it's built</b></a></li>
+          </ol>
+          <p class="toc-foot">Each app also has its own walkthrough, linked from the bar above.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="tight" id="problem">
+    <div class="wrap split reveal">
+      <div>
+        <p class="eyebrow">The problem</p>
+        <h2>The data is public, but scattered</h2>
+      </div>
+      <div class="split-body">
+      <p>
+        If you want to know what living somewhere in Toledo is like, the answers are spread across a dozen public sources:
+        county property records, the city's map layers, TARTA's bus schedule, Census tables, court filings, ODOT crash
+        records, satellite heat scenes. Each answers a narrow question, uses its own geography and has its own quirks.
+      </p>
+      <p>
+        So I built one app per question, each with its own data, methods and tests, plus a front door that ties them
+        together. Each one is something a resident, a reporter or a planner can open, and each says how far it can be
+        trusted.
+      </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="suite" id="suite">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">The suite</p>
+        <h2>Seven apps, seven questions</h2>
+        <p class="lede">Each has a step-by-step walkthrough with screenshots. Explorer is the largest, so start there.</p>
+      </div>
+
+      <a class="feat card reveal" href={`/projects/toledo-atlas/${explorer.slug}`} style={`--accent:${explorer.accent}`}>
+        <div class="feat-img"><Image src={shot("explorer/results")} alt="Explorer's ranked neighborhood results beside a match map" widths={[700, 1100]} sizes="(max-width: 900px) 100vw, 620px" /></div>
+        <div class="feat-text">
+          <div class="app-head"><img src={`/emblems/${explorer.emblem}.svg`} alt="" width="52" height="52" /><span class="tag">The flagship app</span></div>
+          <h3>{explorer.name}</h3>
+          <p class="q">{explorer.question}</p>
+          <p>{explorer.lede}</p>
+          <div class="mini-stats">{explorer.stats.map((s) => <div><strong>{s.value}</strong><span>{s.label}</span></div>)}</div>
+          <span class="go">Walk through Explorer: {steps(explorer)} steps →</span>
+        </div>
+      </a>
+
+      <div class="grid">
+        {rest.map((a) => (
+          <a class="app card reveal" href={`/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}>
+            <div class="app-img"><Image src={shot(`${a.slug}/hero`)} alt="" widths={[500, 800]} sizes="(max-width: 760px) 100vw, 420px" /><span class="count">{steps(a)} steps</span></div>
+            <div class="app-body">
+              <div class="app-head"><img src={`/emblems/${a.emblem}.svg`} alt="" width="40" height="40" /><h3>{a.name}</h3></div>
+              <p class="q">{a.question}</p>
+              <p class="stat"><strong>{a.stats[0].value}</strong> <span>{a.stats[0].label}</span></p>
+              <span class="go">Walkthrough →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="meet">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="eyebrow">Where the apps meet</p>
+        <h2>What only shows up when you read them together</h2>
+        <p class="lede">
+          The Atlas holds a short page for each finding that needs more than one app. Each has one map and a "How far to
+          trust this" panel.
+        </p>
+      </div>
+      {findings.map((f, i) => (
+        <div class:list={["finding reveal", { flip: i % 2 === 1 }]}>
+          <div class="finding-text">
+            <p class="apps-used"><span class="fnum">{String(i + 1).padStart(2, "0")}</span>{f.apps}</p>
+            <h3>{f.title}</h3>
+            <div class="nums">
+              {f.nums.map((x) => <div class="num" style={`border-left-color:${x.c}`}><strong>{x.v}</strong><span>{x.l}</span></div>)}
+            </div>
+            <p>{f.body}</p>
+          </div>
+          <Shot src={shot(f.img)} alt={f.title} label="Toledo Atlas · Where the apps meet" sizes="(max-width: 900px) 100vw, 700px" />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="trust" id="rigor">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">Rigor</p>
+        <h2>Honest about what the data can carry</h2>
+        <p class="lede">The most important design decision was deciding what not to show.</p>
+      </div>
+      <div class="trust-grid">
+        <div class="card t reveal"><h3>Tested, then left out</h3><p>Three more combined questions were tested, including whether lead-safe deadlines changed eviction filings. The data couldn't support them, so they aren't in the app, and each has a report saying why.</p></div>
+        <div class="card t reveal"><h3>Bands, not false precision</h3><p>Evictions, Lead and Traffic Safety show places in broad bands because exact ranks move with small numbers. Places with too few cases get no band at all.</p></div>
+        <div class="card t reveal"><h3>Checked against the world</h3><p>Bus times were checked against TARTA's planner and sidewalk flags against aerial photos. After that check, the sidewalk measure changed to count only the stop's own side of the street.</p></div>
+        <div class="card t reveal"><h3>Words that don't overclaim</h3><p>"A gap on record," not "inaccessible." "A filing," not "an eviction." "No certificate on record," not "breaking the rule." The wording is part of the method.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap reveal">
+      <p class="eyebrow">Engineering</p>
+      <h2>How the whole thing is built</h2>
+      <ul class="build">
+        <li><strong>Eight services, one command.</strong> Each app is its own FastAPI server and React client. A single script starts all eight, and the Atlas can start an app on demand when its icon is clicked.</li>
+        <li><strong>Pinned, reproducible inputs.</strong> The Atlas reads dated, hashed copies of what each app published, and stops if a file disagrees with the figures its own project reported.</li>
+        <li><strong>Bronze, silver and gold layers.</strong> Raw copies, then aligned geography (tracts, H3 home areas, parcels and stops), then the small files the web apps read.</li>
+        <li><strong>Self-checking live data.</strong> Heat, Lead, Bus Stops and Traffic Safety refresh from public servers. A new read goes live only if it passes its checks. Otherwise the app keeps the last good read, with its date.</li>
+        <li><strong>Private by design.</strong> Address lookups travel only in request bodies and are never logged. The basemap is served locally, so moving the map tells no outside server where someone is looking.</li>
+        <li><strong>Plugins.</strong> Each app can show the others' layers on its own map, as Explorer's plugin panel does, without changing the host's own figures.</li>
+        <li><strong>Tested.</strong> Every app has a pytest suite and a <code>checks.md</code> report holding every test behind its findings.</li>
+      </ul>
+      <p class="credit">
+        Built on public data from Lucas County, the City of Toledo, TARTA, the U.S. Census Bureau, HUD, ODOT, FEMA, Eviction
+        Lab, USGS and OpenStreetMap contributors. Lucas County Auditor data is provided as is, with no warranties of
+        accuracy. These are independent projects, not produced or endorsed by Lucas County.
+      </p>
+    </div>
+  </section>
+
+  <nav class="pager wrap" aria-label="More work">
+    <a class="card" href="/#work"><span class="dir">← Back to</span><span class="pname">All projects</span></a>
+    <a class="card right" href="/projects/pjm-datacenter-load"><span class="dir">Next project →</span><span class="pname">AI Datacenter Load Growth in PJM</span></a>
+  </nav>
+</Base>
+
+<style>
+  .back { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .back:hover { color: #fff; }
+  .head { display: flex; align-items: center; gap: 22px; margin: 26px 0 22px; }
+  .head h1 { margin: 0; }
+  .head .eyebrow { margin-bottom: 8px; }
+  .emblem { border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 32px 0 0; max-width: 960px; }
+  .meta dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .meta dd { margin: 4px 0 0; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hstats { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1040px; }
+  .hstats li { padding: 16px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(6px); }
+  .hstats strong { display: block; font: 800 1.9rem/1.1 var(--display); color: #fff; }
+  .hstats span { display: block; font-size: 0.84rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; margin-top: 6px; }
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+  .toc { padding: 24px; display: flex; flex-direction: column; border-top: 4px solid var(--gold); }
+  .toc-head { font: 700 0.74rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: grid; grid-template-columns: 30px 1fr; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background 0.15s ease; }
+  .toc a:hover { background: var(--gold-soft); color: var(--ink); }
+  .toc a span { font: 800 0.85rem var(--display); color: var(--teal); }
+  .toc a b { font: 650 0.98rem/1.25 var(--display); }
+  .toc-foot { margin: 14px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .count { position: absolute; right: 12px; top: 12px; font-size: 0.74rem; font-weight: 700; color: #fff; background: rgba(14, 26, 43, 0.72); backdrop-filter: blur(6px); padding: 4px 10px; border-radius: 999px; }
+  .fnum { display: inline-grid; place-items: center; min-width: 34px; height: 26px; margin-right: 10px; border-radius: 8px; background: var(--ink); color: var(--gold); font: 800 0.82rem var(--display); letter-spacing: 0; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 56px 0 88px; }
+  .pager a { text-decoration: none; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; }
+  .pager .right { text-align: right; align-items: flex-end; }
+  .dir { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .pname { display: flex; align-items: center; gap: 10px; font: 700 1.15rem var(--display); color: var(--ink); }
+
+  section.tight { padding: 48px 0 16px; }
+  
+
+  .suite { background: linear-gradient(180deg, rgba(31, 111, 115, 0.06), transparent); }
+  a.card { text-decoration: none; color: inherit; display: block; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  a.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); color: inherit; }
+  .tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .app-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .app-head img { border-radius: 12px; }
+  .app-head h3 { margin: 0; font-size: 1.2rem; }
+  .q { color: var(--accent); font-weight: 650; }
+  .go { color: var(--accent); font-weight: 700; margin-top: auto; padding-top: 12px; display: block; }
+
+  .feat { display: grid !important; grid-template-columns: 1.15fr 1fr; overflow: hidden; margin-top: 32px; border-top: 5px solid var(--accent); }
+  .feat-img { background: #eef3f2; overflow: hidden; }
+  .feat-img :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .feat-text { padding: 36px; display: flex; flex-direction: column; }
+  .feat-text h3 { font-size: 2rem; margin-bottom: 6px; }
+  .mini-stats { display: flex; gap: 24px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .mini-stats div { display: flex; flex-direction: column; max-width: 140px; }
+  .mini-stats strong { font: 800 1.5rem/1.1 var(--display); color: var(--ink); }
+  .mini-stats span { font-size: 0.8rem; color: var(--muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+  .app { overflow: hidden; display: flex !important; flex-direction: column; border-top: 5px solid var(--accent); }
+  .app-img { aspect-ratio: 1440 / 560; overflow: hidden; position: relative; }
+  .app-img :global(img) { transition: transform 0.5s ease; }
+  .app:hover .app-img :global(img) { transform: scale(1.04); }
+  .app-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .app-body { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+  .app-body .q { font-size: 0.95rem; }
+  .stat { margin: 0; line-height: 1.35; }
+  .stat strong { font: 800 1.5rem var(--display); color: var(--ink); display: block; }
+  .stat span { font-size: 0.84rem; color: var(--muted); }
+
+  .finding { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; margin-top: 72px; }
+  .finding.flip .finding-text { order: 2; }
+  .apps-used { display: flex; align-items: center; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .finding h3 { font-size: 1.65rem; }
+  .nums { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0; }
+  .num { flex: 1 1 200px; padding: 16px 18px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid; }
+  .num strong { display: block; font: 800 1.9rem/1.1 var(--display); color: var(--ink); }
+  .num span { font-size: 0.86rem; color: var(--muted); line-height: 1.4; display: block; margin-top: 4px; }
+
+  .trust { background: var(--ink); color: rgba(255, 255, 255, 0.78); }
+  .trust h2 { color: #fff; }
+  .trust .eyebrow { color: #9fd6d2; }
+  .trust .lede { color: rgba(255, 255, 255, 0.7); }
+  .trust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 32px; }
+  .t { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); box-shadow: none; padding: 26px; }
+  .t h3 { color: var(--gold); font-size: 1.15rem; }
+  .t p { margin: 0; font-size: 0.95rem; }
+
+  .split { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
+  .split-body { font-size: 1.08rem; }
+  .build { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .build li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 16px; padding: 20px 22px; box-shadow: var(--shadow); }
+  .build li strong { display: block; font: 700 1.08rem var(--display); color: var(--ink); margin-bottom: 6px; }
+  code { font-size: 0.88em; background: var(--tint); padding: 1px 6px; border-radius: 6px; }
+  .credit { font-size: 0.85rem; color: var(--muted); margin-top: 28px; max-width: 90ch; }
+
+  @media (max-width: 900px) {
+    .meta, .intro-grid, .pager { grid-template-columns: 1fr; }
+    .hstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: 1fr; gap: 8px; }
+    .head { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .feat { grid-template-columns: 1fr; }
+    .feat-img { max-height: 300px; }
+    .grid { grid-template-columns: 1fr; }
+    .finding { grid-template-columns: 1fr; gap: 24px; margin-top: 56px; }
+    .finding.flip .finding-text { order: 0; }
+  }
+  @media (min-width: 901px) and (max-width: 1100px) { .grid { grid-template-columns: 1fr 1fr; } }
+</style>

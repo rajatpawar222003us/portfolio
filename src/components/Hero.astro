@@ -1,0 +1,77 @@
+---
+interface Props { compact?: boolean; variant?: "map" | "energy" }
+const { compact = false, variant = "map" } = Astro.props;
+// Energy variant: a seasonal demand curve that pulls away from its dashed counterfactual after a cutoff.
+const pts = (lift: number) => Array.from({ length: 81 }, (_, i) => {
+  const x = -40 + i * 21;
+  const season = Math.sin(i / 2.55) * 34 + Math.sin(i / 1.27) * 10;
+  const grow = i > 50 ? Math.pow((i - 50) / 30, 1.5) * lift : 0;
+  return `${x.toFixed(0)},${(585 - i * 0.9 - season * 0.8 - grow).toFixed(1)}`;
+}).join(" ");
+// Contour lines drawn as gently offset waves, like a topographic map.
+const lines = Array.from({ length: 11 }, (_, i) => {
+  const y = 40 + i * 52;
+  const a = 26 + (i % 3) * 10;
+  return `M-40 ${y} C 260 ${y - a}, 520 ${y + a}, 800 ${y - a / 2} S 1300 ${y + a}, 1640 ${y - a / 3}`;
+});
+---
+
+<div class:list={["hero", { compact }]}>
+  {variant === "energy" ? (
+  <svg class="contours" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="#fff" stroke-opacity=".05">{Array.from({ length: 12 }, (_, i) => <path d={`M0 ${60 + i * 48}H1600`} />)}{Array.from({ length: 17 }, (_, i) => <path d={`M${i * 100} 0V600`} />)}</g>
+    <path d="M1010 40V600" stroke="#e0a83a" stroke-opacity=".45" stroke-dasharray="4 8" stroke-width="2" />
+    <rect x="1010" y="0" width="600" height="600" fill="#e0a83a" fill-opacity=".04" />
+    <polyline points={pts(0)} fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-dasharray="8 8" />
+    <polyline class="load" points={pts(150)} fill="none" stroke="#e0a83a" stroke-opacity=".6" stroke-width="3" stroke-linejoin="round" />
+    <g class="pins"><circle cx="1010" cy="40" r="5" fill="#e0a83a" /></g>
+  </svg>
+  ) : (
+  <svg class="contours" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="1.4">
+      {lines.map((d, i) => <path d={d} stroke-opacity={0.05 + (i % 4) * 0.025} />)}
+    </g>
+    <path class="river" d="M-40 520 C 300 430, 560 560, 860 470 S 1360 380, 1640 430" fill="none" stroke="#2b8f8f" stroke-width="14" stroke-linecap="round" stroke-opacity=".35" />
+    <g class="pins">
+      <circle cx="1180" cy="170" r="5" fill="#e0a83a" />
+      <circle cx="1310" cy="260" r="4" fill="#e0a83a" fill-opacity=".7" />
+      <circle cx="1240" cy="330" r="3" fill="#fff" fill-opacity=".5" />
+      <circle cx="260" cy="120" r="3" fill="#e0a83a" fill-opacity=".6" />
+    </g>
+    <g class="compass" transform="translate(1420 140)" stroke="#e0a83a" stroke-opacity=".5" fill="none">
+      <circle r="58" stroke-width="1.5" />
+      <circle r="44" stroke-width="1" stroke-dasharray="2 6" />
+      <path d="M0 -76v18M0 58v18M-76 0h18M58 0h18" stroke-width="2" stroke-linecap="round" />
+      <path d="M0 -40 10 0 0 40 -10 0z" fill="#e0a83a" fill-opacity=".35" stroke="none" />
+    </g>
+  </svg>
+  )}
+  <div class="wrap inner">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; color: #fff;
+    background:
+      radial-gradient(700px 420px at 85% 10%, rgba(43, 143, 143, 0.45), transparent 65%),
+      radial-gradient(600px 400px at 10% 100%, rgba(224, 168, 58, 0.16), transparent 60%),
+      linear-gradient(160deg, #0b1524 0%, #10243a 55%, #14404f 100%);
+    padding: 150px 0 110px;
+  }
+  .hero.compact { padding: 130px 0 72px; }
+  .contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .load { stroke-dasharray: 3400; stroke-dashoffset: 3400; animation: draw 3.2s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .river { stroke-dasharray: 1800; animation: flow 18s ease-in-out infinite alternate; }
+  .compass { animation: spin 90s linear infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 220; } }
+  @keyframes spin { to { rotate: 360deg; } }
+  .inner { position: relative; }
+  .hero :global(h1), .hero :global(h2) { color: #fff; }
+  .hero :global(.eyebrow) { color: #9fd6d2; }
+  .hero :global(.lede) { color: rgba(255, 255, 255, 0.78); }
+  @media (max-width: 720px) { .compass { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .load { stroke-dashoffset: 0; } }
+</style>

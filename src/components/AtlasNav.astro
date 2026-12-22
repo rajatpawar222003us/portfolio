@@ -1,0 +1,41 @@
+---
+// Sticky sub-navigation across the Toledo Atlas pages.
+import { apps } from "../data/atlas";
+interface Props { current: string }
+const { current } = Astro.props;
+const items = [{ slug: "", name: "Overview", emblem: "atlas" }, ...apps.map((a) => ({ slug: a.slug, name: a.name.replace("Toledo ", ""), emblem: a.emblem }))];
+---
+
+<nav class="atlas-nav" aria-label="Toledo Atlas sections">
+  <div class="wrap">
+    <ul>
+      {items.map((i) => (
+        <li>
+          <a href={`/projects/toledo-atlas${i.slug ? "/" + i.slug : ""}`} aria-current={i.slug === current ? "page" : undefined}>
+            <img src={`/emblems/${i.emblem}.svg`} alt="" width="22" height="22" />
+            <span>{i.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .atlas-nav {
+    position: sticky; top: 68px; z-index: 40;
+    background: rgba(246, 243, 236, 0.9); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 10px 0; overflow-x: auto; scrollbar-width: none; }
+  ul::-webkit-scrollbar { display: none; }
+  a {
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    padding: 7px 13px 7px 8px; border-radius: 999px; text-decoration: none;
+    color: var(--ink-2); font-weight: 600; font-size: 0.9rem;
+    transition: background 0.15s ease;
+  }
+  a img { border-radius: 6px; }
+  a:hover { background: rgba(14, 26, 43, 0.06); color: var(--ink); }
+  a[aria-current="page"] { background: var(--ink); color: #fff; }
+</style>

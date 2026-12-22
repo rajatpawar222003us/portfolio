@@ -1,0 +1,143 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Hero from "../../../components/Hero.astro";
+import AtlasNav from "../../../components/AtlasNav.astro";
+import Walkthrough from "../../../components/Walkthrough.astro";
+import Shot from "../../../components/Shot.astro";
+import { apps, type AtlasApp } from "../../../data/atlas";
+import { shot } from "../../../lib/shots";
+
+export function getStaticPaths() {
+  return apps.map((app, i) => ({
+    params: { app: app.slug },
+    props: { app, prev: apps[i - 1] ?? null, next: apps[i + 1] ?? null },
+  }));
+}
+interface Props { app: AtlasApp; prev: AtlasApp | null; next: AtlasApp | null }
+const { app, prev, next } = Astro.props;
+const total = app.chapters.reduce((a, c) => a + c.steps.length, 0);
+---
+
+<Base title={app.name} description={app.lede}>
+  <Hero compact>
+    <a class="back" href="/projects/toledo-atlas">← Toledo Atlas</a>
+    <div class="head">
+      <img class="emblem" src={`/emblems/${app.emblem}.svg`} alt="" width="76" height="76" />
+      <div>
+        <p class="eyebrow">Toledo Atlas · App walkthrough</p>
+        <h1>{app.name}</h1>
+      </div>
+    </div>
+    <p class="question">{app.question}</p>
+    <p class="lede">{app.lede}</p>
+    <ul class="stats">
+      {app.stats.map((s) => <li><strong>{s.value}</strong><span>{s.label}</span></li>)}
+    </ul>
+  </Hero>
+  <AtlasNav current={app.slug} />
+
+  <section class="intro-shot" style={`--accent:${app.accent}`}>
+    <div class="wrap">
+      <div class="intro-grid">
+        <Shot src={shot(`${app.slug}/hero`)} alt={`${app.name}'s illustrated header`} label={app.name} eager sizes="(max-width: 1100px) 100vw, 900px" />
+        <aside class="toc card">
+          <p class="toc-head">In this walkthrough</p>
+          <ol>
+            {app.chapters.map((c, i) => (
+              <li><a href={`#part-${i + 1}`}><span>{String(i + 1).padStart(2, "0")}</span><b>{c.title === "Walk through it" ? "How it works" : c.title}</b><em>{c.steps.length}</em></a></li>
+            ))}
+          </ol>
+          <p class="toc-foot">{total} steps · Click any screenshot to see it full size</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <Walkthrough chapters={app.chapters} accent={app.accent} label={app.name} />
+
+  <section class="under">
+    <div class="wrap under-grid">
+      <div class="reveal">
+        <p class="eyebrow">Under the hood</p>
+        <h2>How it's built</h2>
+        <ul class="list">{app.built.map((b) => <li>{b}</li>)}</ul>
+      </div>
+      <div class="honest card reveal">
+        <h3>Honest by design</h3>
+        <ul class="list">{app.honest.map((b) => <li>{b}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <nav class="pager wrap" aria-label="Other apps">
+    {prev ? (
+      <a class="card" href={`/projects/toledo-atlas/${prev.slug}`}>
+        <span class="dir">← Previous app</span>
+        <span class="pname"><img src={`/emblems/${prev.emblem}.svg`} alt="" width="32" height="32" />{prev.name}</span>
+      </a>
+    ) : (
+      <a class="card" href="/projects/toledo-atlas"><span class="dir">← Back to</span><span class="pname"><img src="/emblems/atlas.svg" alt="" width="32" height="32" />Atlas overview</span></a>
+    )}
+    {next ? (
+      <a class="card right" href={`/projects/toledo-atlas/${next.slug}`}>
+        <span class="dir">Next app →</span>
+        <span class="pname">{next.name}<img src={`/emblems/${next.emblem}.svg`} alt="" width="32" height="32" /></span>
+      </a>
+    ) : (
+      <a class="card right" href="/projects/toledo-atlas#meet"><span class="dir">Next →</span><span class="pname">Where the apps meet<img src="/emblems/atlas.svg" alt="" width="32" height="32" /></span></a>
+    )}
+  </nav>
+</Base>
+
+<style>
+  .back { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .back:hover { color: #fff; }
+  .head { display: flex; align-items: center; gap: 20px; margin-top: 24px; }
+  .head h1 { margin: 0; }
+  .head .eyebrow { margin-bottom: 8px; }
+  .emblem { border-radius: 20px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+  .question { font: 600 1.35rem/1.35 var(--display); color: var(--gold); margin: 22px 0 8px; }
+  .stats { list-style: none; padding: 0; margin: 30px 0 0; display: flex; flex-wrap: wrap; gap: 16px 44px; }
+  .stats li { display: flex; flex-direction: column; max-width: 230px; }
+  .stats strong { font: 800 1.9rem/1.1 var(--display); color: #fff; }
+  .stats span { font-size: 0.86rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; margin-top: 4px; }
+
+  .intro-shot { padding: 48px 0 8px; }
+  .cap { font-size: 0.88rem; color: var(--muted); margin-top: 10px; }
+
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+  .toc { padding: 24px; display: flex; flex-direction: column; border-top: 4px solid var(--accent); }
+  .toc-head { font: 700 0.74rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .toc a { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 9px 10px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background 0.15s ease; }
+  .toc a:hover { background: color-mix(in srgb, var(--accent) 9%, white); color: var(--ink); }
+  .toc a span { font: 800 0.85rem var(--display); color: var(--accent); }
+  .toc a b { font: 650 0.98rem/1.25 var(--display); }
+  .toc a em { font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 2px 8px; }
+  .toc-foot { margin: auto 0 0; padding-top: 14px; font-size: 0.82rem; color: var(--muted); }
+
+  .under { background: var(--ink); color: rgba(255, 255, 255, 0.8); margin-top: 72px; }
+  .under h2 { color: #fff; }
+  .under .eyebrow { color: #9fd6d2; }
+  .under-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: start; }
+  .list { padding-left: 1.1em; margin: 0; }
+  .list li { margin-bottom: 12px; }
+  .list li::marker { color: var(--gold); }
+  .honest { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); box-shadow: none; padding: 28px; }
+  .honest h3 { color: var(--gold); }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 56px 0 88px; }
+  .pager a { text-decoration: none; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .pager a:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .pager .right { text-align: right; align-items: flex-end; }
+  .dir { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .pname { display: flex; align-items: center; gap: 10px; font: 700 1.15rem var(--display); color: var(--ink); }
+  .pname img { border-radius: 8px; }
+
+  @media (max-width: 900px) {
+    .head { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .intro-grid { grid-template-columns: 1fr; }
+    .under-grid { grid-template-columns: 1fr; }
+    .pager { grid-template-columns: 1fr; }
+  }
+</style>

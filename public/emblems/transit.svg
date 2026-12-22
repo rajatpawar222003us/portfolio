@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Toledo Transit">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a44"/><stop offset=".6" stop-color="#1d4ed8"/><stop offset="1" stop-color="#22a7e8"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <circle cx="54" cy="54" r="17" fill="#fff" fill-opacity=".09"/>
+  <path d="M8 46h13q6 0 9-6l6-14q2.600-6 9-6h11" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8 22h9q5 0 8 4l11 15q3 5 9 5h11" stroke="#7dd3fc" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="33" cy="33" r="6" fill="#0c1a44" stroke="#fbbf24" stroke-width="3.400"/>
+  <circle cx="10" cy="46" r="3.600" fill="#0c1a44" stroke="#fff" stroke-width="2.400"/>
+  <circle cx="54" cy="20" r="3.600" fill="#0c1a44" stroke="#fff" stroke-width="2.400"/>
+</svg>

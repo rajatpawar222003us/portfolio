@@ -1,0 +1,55 @@
+---
+// A screenshot in a small app-window frame. Clicking it opens the full-size image (Base.astro's lightbox).
+import { Image, getImage } from "astro:assets";
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  label?: string; // shown in the window bar, e.g. "Toledo Explorer · Interactive Map"
+  sizes?: string;
+  widths?: number[];
+  bare?: boolean; // no window bar
+  eager?: boolean;
+}
+const { src, alt, label, sizes = "(max-width: 1100px) 100vw, 980px", widths = [700, 1100, 1500], bare = false, eager = false } = Astro.props;
+const full = await getImage({ src, width: Math.min(src.width, 2400), format: "webp" });
+---
+
+<button type="button" class:list={["frame", { bare }]} data-zoom={full.src} data-alt={alt} aria-label={`Enlarge: ${alt}`}>
+  {!bare && (
+    <span class="bar" aria-hidden="true">
+      <span class="dots"><i></i><i></i><i></i></span>
+      {label && <span class="label">{label}</span>}
+      <span class="zoom">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5M11 8v6M8 11h6" /></svg>
+      </span>
+    </span>
+  )}
+  <Image src={src} alt={alt} widths={widths} sizes={sizes} loading={eager ? "eager" : "lazy"} />
+</button>
+
+<style>
+  .frame {
+    all: unset; box-sizing: border-box; display: block; width: 100%; cursor: zoom-in;
+    border-radius: 16px; overflow: hidden; background: #fff;
+    border: 1px solid var(--line); box-shadow: var(--shadow-lift);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .frame:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(14, 26, 43, 0.06), 0 28px 60px rgba(14, 26, 43, 0.16); }
+  .frame:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .bar {
+    display: flex; align-items: center; gap: 12px; height: 34px; padding: 0 12px;
+    background: linear-gradient(#f7f5f0, #efece4); border-bottom: 1px solid var(--line);
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9d3c6; }
+  .dots i:first-child { background: #f08a7a; }
+  .dots i:nth-child(2) { background: #f2c45f; }
+  .dots i:nth-child(3) { background: #7cc58d; }
+  .label {
+    flex: 1; min-width: 0; text-align: center; font: 600 0.76rem/1 var(--body); color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .zoom { color: var(--muted); display: grid; place-items: center; opacity: 0.6; transition: opacity 0.2s ease; }
+  .frame:hover .zoom { opacity: 1; color: var(--teal); }
+  .frame :global(img) { width: 100%; height: auto; display: block; }
+</style>

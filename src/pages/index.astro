@@ -1,0 +1,296 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import { profile, projects, skills } from "../data/site";
+import { apps } from "../data/atlas";
+import { shot } from "../lib/shots";
+import { chapters as pjmChapters } from "../data/pjm";
+
+const atlasSteps = apps.reduce((n, a) => n + a.chapters.reduce((m, c) => m + c.steps.length, 0), 0);
+const pjmSteps = pjmChapters.reduce((n, c) => n + c.steps.length, 0);
+const pjm = projects.find((p) => p.slug === "pjm-datacenter-load")!;
+const principles = [
+  { t: "Start from public data", d: "County records, city layers, bus schedules, grid demand and weather. Messy, but anyone can check it.", ex: "Ten public sources joined onto 167 tracts in Explorer" },
+  { t: "Check before trusting", d: "Held-out tests, time-series splits, and results checked by hand against outside sources.", ex: "A 5× model gap traced to unequal inputs, then fixed" },
+  { t: "Say what it can't tell you", d: "Broad bands where small numbers jump around, and limits written next to the findings.", ex: "Three Atlas questions left out because the data couldn't carry them" },
+  { t: "Ship something people use", d: "Every project ends in a working app with plain wording, not a notebook.", ex: "Eight services and a dashboard, each tested page by page" },
+];
+---
+
+<Base>
+  <Hero>
+    <div class="hero-grid">
+    <div class="intro">
+      <p class="eyebrow">{profile.role} · {profile.location}</p>
+      <h1>Hi, I'm Rajat.<br /><span class="accent">I turn data into tools</span> people can actually use.</h1>
+      <p class="lede">{profile.tagline}</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="/projects/toledo-atlas">See the Toledo Atlas →</a>
+        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      </div>
+      <ul class="facts">
+        <li><strong>2</strong><span>in-depth case studies</span></li>
+        <li><strong>9</strong><span>working apps and dashboards</span></li>
+        <li><strong>Dec 2026</strong><span>B.S. Data Science, UToledo</span></li>
+      </ul>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <a class="c c1" href="/projects/toledo-atlas" tabindex="-1"><Image src={shot("traffic-safety/hero")} alt="" widths={[560]} sizes="440px" /></a>
+      <a class="c c2" href="/projects/pjm-datacenter-load" tabindex="-1"><Image src={shot("pjm/ov_rings")} alt="" widths={[640]} sizes="460px" /></a>
+      <a class="c c3" href="/projects/toledo-atlas/explorer" tabindex="-1"><Image src={shot("explorer/rankcard")} alt="" widths={[600]} sizes="400px" /></a>
+      <span class="tagpill t1">Toledo Atlas</span>
+      <span class="tagpill t2">PJM load growth</span>
+    </div>
+    </div>
+  </Hero>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="work-head reveal">
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2>Two projects, walked through in depth</h2>
+        </div>
+        <p class="lede">Each case study shows the real app tab by tab, with what every screen does and what to look for.</p>
+      </div>
+
+      <a class="feature card reveal" href="/projects/toledo-atlas">
+        <div class="feature-text">
+          <p class="tag">Flagship · Civic data · {atlasSteps} walkthrough steps</p>
+          <h3>Toledo Atlas</h3>
+          <p class="feature-q">Seven apps about living in Toledo, each answering its own question, plus the findings that only appear when you read them together.</p>
+          <div class="dock" aria-label="Apps in the Atlas">
+            {apps.map((a) => (
+              <img src={`/emblems/${a.emblem}.svg`} alt={a.name} title={a.name} width="44" height="44" />
+            ))}
+          </div>
+          <div class="fstats">
+            <div><strong>205,325</strong><span>property records</span></div>
+            <div><strong>167</strong><span>census tracts scored</span></div>
+            <div><strong>5</strong><span>cross-app findings</span></div>
+          </div>
+          <ul class="chips">
+            {["Python", "GeoPandas", "LightGBM", "FastAPI", "React", "Leaflet", "H3"].map((s) => <li>{s}</li>)}
+          </ul>
+          <span class="more">Read the case study →</span>
+        </div>
+        <div class="feature-img">
+          <Image src={shot("explorer/results")} alt="Toledo Explorer ranking neighborhoods beside a match map" widths={[560, 900, 1200]} sizes="(max-width: 900px) 100vw, 640px" />
+        </div>
+      </a>
+
+      <div class="jump reveal">
+        <span class="jump-label">Jump to an app walkthrough</span>
+        <ul>
+          {apps.map((a) => (
+            <li><a href={`/projects/toledo-atlas/${a.slug}`} style={`--accent:${a.accent}`}><img src={`/emblems/${a.emblem}.svg`} alt="" width="24" height="24" />{a.name.replace("Toledo ", "")}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <a class="feature energy card reveal" href={`/projects/${pjm.slug}`}>
+        <div class="feature-img">
+          <Image src={shot("pjm/cf_aep")} alt="AEP's actual demand pulling above its pre-2023 counterfactual" widths={[560, 900, 1200]} sizes="(max-width: 900px) 100vw, 640px" />
+        </div>
+        <div class="feature-text">
+          <p class="tag">{pjm.kicker} · {pjmSteps} walkthrough steps</p>
+          <h3>{pjm.title}</h3>
+          <p class="feature-q">{pjm.summary}</p>
+          <div class="fstats">
+            <div><strong>+13.1%</strong><span>AEP above baseline</span></div>
+            <div><strong>+1.2%</strong><span>control zone</span></div>
+            <div><strong>55–69%</strong><span>better than naive</span></div>
+          </div>
+          <ul class="chips">{pjm.stack.map((s) => <li>{s}</li>)}</ul>
+          <span class="more">Read the case study →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">How I work</p>
+        <h2>The same four habits in every project</h2>
+      </div>
+      <ol class="pr">
+        {principles.map((p, i) => (
+          <li class="card reveal"><span class="prn">{String(i + 1).padStart(2, "0")}</span><h3>{p.t}</h3><p>{p.d}</p><p class="ex">{p.ex}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <p class="eyebrow">About</p>
+        <h2>Careful with data, practical with tools</h2>
+        <p>
+          I graduated from the University of Toledo in December 2026 with a B.S. in Data Science. Most of my work starts with
+          public data from a city, a county or a grid operator and ends with something a person can open and use.
+        </p>
+        <p>
+          What I care about most is <strong>being honest about what the data supports</strong>. I test findings against
+          held-out data, check results by hand against outside sources, and leave things out when the data can't carry
+          them. A map that looks precise but isn't can mislead the people it's meant to help.
+        </p>
+      </div>
+      <div class="skills card reveal">
+        <h3>Toolkit</h3>
+        {skills.map((s) => (
+          <div class="skill-row">
+            <p class="skill-group">{s.group}</p>
+            <ul class="chips">{s.items.map((i) => <li>{i}</li>)}</ul>
+          </div>
+        ))}
+        <div class="edu">
+          <p class="skill-group">Education</p>
+          <p><strong>{profile.school}</strong><br />{profile.graduation}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap contact-card center reveal">
+      <p class="eyebrow">Contact</p>
+      <h2>Let's talk</h2>
+      <p class="lede">
+        I'm open to data science and analytics roles. If you think my work could be useful to your team, I'd be glad
+        to talk.
+      </p>
+      <div class="ctas center-row">
+        <a class="btn btn-dark" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="btn btn-primary" href={profile.linkedin} rel="noopener">LinkedIn →</a>
+        {profile.github && <a class="btn btn-primary" href={profile.github} rel="noopener">GitHub →</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { max-width: 820px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .collage { position: relative; height: 480px; display: block; }
+  .c { position: absolute; display: block; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14); transition: transform 0.4s ease; background: #fff; }
+  .c :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .c1 { width: 78%; aspect-ratio: 1440 / 560; top: 0; right: 0; rotate: 2deg; }
+  .c2 { width: 86%; top: 150px; left: 0; rotate: -2.5deg; }
+  .c3 { width: 56%; top: 290px; right: 2%; rotate: 2deg; }
+  .collage:hover .c1 { transform: translateY(-6px); }
+  .collage:hover .c2 { transform: translateY(-4px); }
+  .collage:hover .c3 { transform: translateY(-8px); }
+  .tagpill { position: absolute; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); background: var(--gold); padding: 5px 10px; border-radius: 999px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+  .t1 { top: -12px; right: 24px; }
+  .t2 { top: 140px; left: 18px; background: #9fc8f5; }
+  @media (max-width: 1100px) { .hero-grid { grid-template-columns: 1fr; } .collage { display: none; } }
+  .accent { color: var(--gold); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .facts { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 640px; }
+  .facts li { display: flex; flex-direction: column; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(6px); }
+  .facts strong { font: 800 1.9rem/1.1 var(--display); color: #fff; }
+  .facts span { font-size: 0.9rem; color: rgba(255, 255, 255, 0.65); }
+
+  .tag { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  a.card { text-decoration: none; color: inherit; display: block; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  a.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); color: inherit; }
+
+  .feature {
+    display: grid !important; grid-template-columns: 1fr 1.05fr; overflow: hidden; margin-top: 28px;
+    background: linear-gradient(150deg, #0e1a2b, #16405a 60%, #1f6f73);
+    border: none;
+  }
+  .feature-text { padding: 44px; color: rgba(255, 255, 255, 0.8); display: flex; flex-direction: column; gap: 4px; }
+  .feature .tag { color: var(--gold); }
+  .feature h3 { color: #fff; font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 800; }
+  .feature-q { font-size: 1.08rem; }
+  .dock { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 20px; }
+  .dock img { border-radius: 12px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); transition: transform 0.2s ease; }
+  .feature:hover .dock img { transform: translateY(-2px); }
+  .feature .chips li { background: rgba(255, 255, 255, 0.1); color: #cfeeea; }
+  .more { margin-top: auto; padding-top: 24px; color: var(--gold); font-weight: 700; }
+  .feature-img { position: relative; min-height: 380px; overflow: hidden; }
+  .feature + .jump + .feature { margin-top: 40px; }
+  .feature.energy { grid-template-columns: 1.05fr 1fr; background: linear-gradient(150deg, #0b1524, #10243a 55%, #123a6b); }
+  .feature.energy .feature-img :global(img) { left: auto; right: 0; border-radius: 0 14px 0 0; box-shadow: 10px 10px 40px rgba(0, 0, 0, 0.35); width: 108%; }
+  .feature.energy .tag { color: #9fc8f5; }
+  .feature.energy .chips li { color: #d6e7fb; }
+  .fstats { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 18px; }
+  .fstats div { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); }
+  .fstats strong { font: 800 1.35rem/1.1 var(--display); color: #fff; }
+  .fstats span { font-size: 0.78rem; color: rgba(255, 255, 255, 0.65); }
+  .feature-img :global(img) { transition: transform 0.6s ease; }
+  .feature:hover .feature-img :global(img) { transform: translateY(-8px); }
+  .work-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 40px; align-items: end; margin-bottom: 8px; }
+  .work-head .lede { margin-bottom: 0.6em; }
+
+  .how { padding-top: 24px; }
+  .pr { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .pr li { padding: 26px 24px; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .pr li::after { content: ""; position: absolute; inset: auto -40px -40px auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(224, 168, 58, 0.16), transparent 70%); }
+  .prn { font: 800 0.9rem var(--display); color: var(--gold); margin-bottom: 14px; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ink); }
+  .pr h3 { font-size: 1.15rem; }
+  .pr p { font-size: 0.95rem; }
+  .ex { margin: auto 0 0; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 0.85rem !important; color: var(--teal); font-weight: 600; }
+
+  .contact-card {
+    padding: 64px clamp(24px, 6vw, 80px); border-radius: 28px; color: rgba(255, 255, 255, 0.8);
+    background:
+      radial-gradient(600px 300px at 90% 0%, rgba(43, 143, 143, 0.4), transparent 65%),
+      radial-gradient(500px 300px at 0% 100%, rgba(224, 168, 58, 0.18), transparent 60%),
+      linear-gradient(160deg, #0b1524, #10243a 55%, #14404f);
+    box-shadow: var(--shadow-lift);
+  }
+  .contact-card h2 { color: #fff; }
+  .contact-card .eyebrow { color: #9fd6d2; margin-inline: auto; }
+  .contact-card .lede { color: rgba(255, 255, 255, 0.75); }
+  .contact-card .btn-dark { background: #fff; color: var(--ink); }
+  .contact-card .btn-dark:hover { background: var(--gold-soft); color: var(--ink); }
+  .feature-img :global(img) {
+    position: absolute; left: 0; top: 36px; width: 108%; height: auto; max-width: none;
+    border-radius: 14px 0 0 0; box-shadow: -10px 10px 40px rgba(0, 0, 0, 0.35);
+  }
+
+.jump { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+  .jump-label { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .jump ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .jump a {
+    display: flex; align-items: center; gap: 8px; padding: 6px 13px 6px 7px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 600; font-size: 0.9rem;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .jump a:hover { border-color: var(--accent); transform: translateY(-1px); color: var(--ink); }
+  .jump img { border-radius: 6px; }
+
+  .about { background: linear-gradient(180deg, transparent, rgba(31, 111, 115, 0.05)); }
+  .about-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
+  .skills { padding: 32px; }
+  .skill-row, .edu { margin-top: 18px; }
+  .skill-group { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .edu p:last-child { margin: 0; }
+
+  .center { text-align: center; }
+  .center .lede { margin-inline: auto; }
+  .center .eyebrow::before { display: none; }
+  .center-row { justify-content: center; }
+
+  @media (max-width: 1100px) { .pr { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .feature, .feature.energy, .work-head { grid-template-columns: 1fr; }
+    .work-head { gap: 0; }
+    .feature.energy .feature-img { order: 2; }
+    .feature.energy .feature-img :global(img) { left: 28px; right: auto; border-radius: 14px 0 0 0; }
+    .feature-text { padding: 32px 28px 8px; }
+    .feature-img { min-height: 260px; }
+    .feature-img :global(img) { left: 28px; width: calc(100% - 28px); top: 20px; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-grid { gap: 32px; }
+  }
+  @media (max-width: 600px) {
+    .pr { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; }
+  }
+</style>

@@ -1,0 +1,274 @@
+---
+import Base from "../../layouts/Base.astro";
+import Hero from "../../components/Hero.astro";
+import Shot from "../../components/Shot.astro";
+import Walkthrough from "../../components/Walkthrough.astro";
+import { chapters, zones, pipeline, methods, limits, next, built } from "../../data/pjm";
+import { shot } from "../../lib/shots";
+
+const ACCENT = "#257de0";
+const top = Math.max(...zones.map((z) => z.gap));
+const total = chapters.reduce((a, c) => a + c.steps.length, 0);
+const lede =
+  "Is AI datacenter growth showing up in the grid? A weather-adjusted counterfactual for five PJM zones separates structural demand growth from hot summers and cold winters, and two more methods check the answer.";
+---
+
+<Base title="AI Datacenter Load Growth in PJM" description={lede}>
+  <Hero compact variant="energy">
+    <a class="back" href="/#work">← All projects</a>
+    <p class="eyebrow top">Case study · Energy · Causal analysis and forecasting</p>
+    <h1>AI Datacenter Load Growth in PJM</h1>
+    <p class="question">Is AI datacenter growth showing up in real electricity demand?</p>
+    <p class="lede">{lede}</p>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Data pipeline, modeling, analysis and dashboard</dd></div>
+      <div><dt>Stack</dt><dd>Python, pandas, statsmodels, scikit-learn, LightGBM, PyTorch, SHAP, Plotly, Streamlit</dd></div>
+      <div><dt>Data</dt><dd>EIA Form 930 hourly demand, NOAA NCEI daily weather, 2019 to 2026</dd></div>
+    </dl>
+    <ul class="stats">
+      <li><strong>+13.1%</strong><span>AEP above its pre-2023 baseline since 2025</span></li>
+      <li><strong>+6.7%</strong><span>Dominion, the original focus</span></li>
+      <li><strong>+1.2%</strong><span>Penelec, the control zone</span></li>
+      <li><strong>55–69%</strong><span>lower error than a naive forecast</span></li>
+    </ul>
+  </Hero>
+
+  <section class="answer">
+    <div class="wrap answer-grid">
+      <div class="reveal">
+        <p class="eyebrow">The short answer</p>
+        <h2>Yes, in the two zones where datacenters are being built</h2>
+        <p class="big">
+          Demand in Dominion and AEP has grown more than weather, seasons and the ordinary trend can explain. The extra
+          growth lines up in timing, place and size with the two zones PJM and industry reporting name as having the
+          heaviest AI datacenter buildout.
+        </p>
+        <p>
+          The control zone, Penelec, shows almost none of it. Three methods built on different math all point the same way.
+        </p>
+      </div>
+      <figure class="chart card reveal" aria-label="Average gap above the counterfactual since 2025, by zone">
+        <div class="chart-head">
+          <h3>Demand above its counterfactual</h3>
+          <p>Average since January 2025</p>
+        </div>
+        <ol class="bars">
+          {zones.map((z) => (
+            <li style={`--c:${z.color};--w:${(z.gap / top) * 100}%`}>
+              <span class="z"><b>{z.code}</b><small>{z.name}</small></span>
+              <span class="track"><span class="fill"></span></span>
+              <span class="v">+{z.gap.toFixed(1)}%</span>
+              <span class:list={["role", { ctl: z.role === "Control" }]}>{z.role}</span>
+            </li>
+          ))}
+        </ol>
+        <figcaption>Gap between actual demand and a model trained only on weather and calendar before 2023.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="approach">
+    <div class="wrap">
+      <div class="split reveal">
+        <div>
+          <p class="eyebrow">The problem</p>
+          <h2>Weather hides the signal</h2>
+        </div>
+        <div class="split-body">
+          <p>
+            Electricity demand in parts of PJM, the grid operator for 13 states and Washington, D.C., has been climbing. A
+            hot summer or a cold winter can move demand more than a year of new load, so a rising line on its own proves
+            nothing.
+          </p>
+          <p>
+            The approach: learn how each zone's demand responded to weather and the calendar before 2023, predict what it
+            would be now if that had held, and measure the gap. Then check it with a forecaster and an explanation method
+            that work completely differently.
+          </p>
+        </div>
+      </div>
+
+      <ol class="pipe reveal" aria-label="Project pipeline">
+        {pipeline.map((p, i) => (
+          <li><span class="pn">{String(i + 1).padStart(2, "0")}</span><b>{p.t}</b><p>{p.d}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="dash">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">The dashboard</p>
+        <h2>Eight tabs, walked through one by one</h2>
+        <p class="lede">
+          The project ends in a Streamlit dashboard. Each tab below is shown as it runs, with what it does and what to
+          look for. Click any screenshot to see it full size.
+        </p>
+      </div>
+      <div class="intro-grid reveal">
+        <Shot src={shot("pjm/hero")} alt="The dashboard's header: AI Datacenter Load Growth over an illustrated grid skyline" label="AI Datacenter Load Growth · Streamlit" eager sizes="(max-width: 1100px) 100vw, 900px" />
+        <aside class="toc card">
+          <p class="toc-head">In this walkthrough</p>
+          <ol>
+            {chapters.map((c, i) => (
+              <li><a href={`#part-${i + 1}`}><span>{String(i + 1).padStart(2, "0")}</span><b>{c.title}</b><em>{c.steps.length}</em></a></li>
+            ))}
+          </ol>
+          <p class="toc-foot">{total} steps across the dashboard</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <Walkthrough chapters={chapters} accent={ACCENT} label="AI Datacenter Load Growth · Streamlit" usesLabel="What to notice" />
+
+  <section class="trust">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">Why I trust it</p>
+        <h2>Three methods, built differently, agree</h2>
+        <p class="lede">None of them was asked to agree with the others.</p>
+      </div>
+      <div class="methods">
+        {methods.map((m, i) => (
+          <div class="m card reveal"><span class="mn">{i + 1}</span><p class="mm">{m.m}</p><h3>{m.t}</h3><p>{m.d}</p></div>
+        ))}
+      </div>
+      <div class="limits">
+        <div class="reveal">
+          <h3 class="lh">What it can't tell us</h3>
+          {limits.map((l) => <div class="lim"><b>{l.t}</b><p>{l.d}</p></div>)}
+        </div>
+        <div class="reveal">
+          <h3 class="lh">What would make it stronger</h3>
+          <ul class="nx">{next.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="under">
+    <div class="wrap reveal">
+      <p class="eyebrow">Under the hood</p>
+      <h2>How it's built</h2>
+      <ul class="build">{built.map((b) => <li>{b}</li>)}</ul>
+      <p class="credit">
+        Demand from the U.S. Energy Information Administration's Form 930 API. Weather from NOAA NCEI GHCN daily summaries.
+        An independent project, not produced or endorsed by PJM Interconnection.
+      </p>
+    </div>
+  </section>
+
+  <nav class="pager wrap" aria-label="More work">
+    <a class="card" href="/#work"><span class="dir">← Back to</span><span class="pname">All projects</span></a>
+    <a class="card right" href="/projects/toledo-atlas"><span class="dir">Next project →</span><span class="pname">Toledo Atlas<img src="/emblems/atlas.svg" alt="" width="32" height="32" /></span></a>
+  </nav>
+</Base>
+
+<style>
+  .back { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+  .back:hover { color: #fff; }
+  .top { margin-top: 26px; }
+  .question { font: 600 1.35rem/1.35 var(--display); color: var(--gold); margin: 14px 0 8px; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0 0; max-width: 1040px; }
+  .meta dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .meta dd { margin: 4px 0 0; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }
+  .stats { list-style: none; padding: 0; margin: 34px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1040px; }
+  .stats li { padding: 16px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(6px); }
+  .stats strong { display: block; font: 800 1.9rem/1.1 var(--display); color: #fff; }
+  .stats span { display: block; font-size: 0.84rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; margin-top: 6px; }
+
+  .answer { padding: 80px 0 40px; }
+  .answer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+  .big { font-size: 1.2rem; color: var(--ink); line-height: 1.6; }
+  .chart { padding: 28px 28px 20px; margin: 0; }
+  .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chart-head h3 { margin: 0; font-size: 1.15rem; }
+  .chart-head p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .bars li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 62px 118px; align-items: center; gap: 14px; }
+  .z { display: flex; flex-direction: column; line-height: 1.1; }
+  .z b { font: 800 1rem var(--display); color: var(--ink); }
+  .z small { font-size: 0.76rem; color: var(--muted); }
+  .track { height: 14px; border-radius: 999px; background: #f0ede6; overflow: hidden; }
+  .fill { display: block; height: 100%; width: var(--w); border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 70%, white), var(--c)); transform-origin: left; transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1); }
+  .chart:not(.in) .fill { transform: scaleX(0); }
+  .v { font: 800 1.05rem var(--display); color: var(--ink); text-align: right; }
+  .role { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: color-mix(in srgb, var(--c) 80%, black); background: color-mix(in srgb, var(--c) 12%, white); padding: 4px 8px; border-radius: 999px; text-align: center; white-space: nowrap; }
+  .role.ctl { background: #eef6ee; }
+  .chart figcaption { margin-top: 18px; }
+
+  .approach { padding: 56px 0; }
+  .split { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
+  .split-body { font-size: 1.08rem; }
+  .pipe { list-style: none; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; counter-reset: p; position: relative; }
+  .pipe::before { content: ""; position: absolute; left: 4%; right: 4%; top: 25px; height: 2px; background: linear-gradient(90deg, var(--gold), #257de0); opacity: 0.5; }
+  .pipe li { position: relative; padding: 0 4px; }
+  .pn { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); font: 800 1rem var(--display); color: #257de0; margin-bottom: 14px; }
+  .pipe b { display: block; font: 700 1.05rem var(--display); color: var(--ink); margin-bottom: 4px; }
+  .pipe p { font-size: 0.86rem; line-height: 1.45; margin: 0; color: var(--muted); }
+
+  .dash { padding: 56px 0 0; }
+  .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; margin-top: 28px; }
+  .toc { padding: 24px; display: flex; flex-direction: column; border-top: 4px solid #257de0; }
+  .toc-head { font: 700 0.74rem/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .toc a { display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background 0.15s ease; }
+  .toc a:hover { background: #eaf2fc; color: var(--ink); }
+  .toc a span { font: 800 0.85rem var(--display); color: #257de0; }
+  .toc a b { font: 650 0.96rem/1.25 var(--display); }
+  .toc a em { font-style: normal; font-size: 0.78rem; font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 2px 8px; }
+  .toc-foot { margin: auto 0 0; padding-top: 12px; font-size: 0.82rem; color: var(--muted); }
+
+  .trust { background: linear-gradient(160deg, #0b1524, #10243a 55%, #123a6b); color: rgba(255, 255, 255, 0.78); margin-top: 72px; }
+  .trust h2, .trust h3 { color: #fff; }
+  .trust .eyebrow { color: #9fc8f5; }
+  .trust .lede { color: rgba(255, 255, 255, 0.7); }
+  .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 32px; }
+  .m { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.12); box-shadow: none; padding: 26px; position: relative; }
+  .mn { position: absolute; top: 18px; right: 22px; font: 800 3rem/1 var(--display); color: rgba(255, 255, 255, 0.08); }
+  .mm { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .m h3 { font-size: 1.2rem; }
+  .m p:last-child { margin: 0; font-size: 0.95rem; }
+  .limits { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-top: 48px; }
+  .lh { font-size: 1.15rem; margin-bottom: 16px; }
+  .lim { padding: 14px 0 14px 18px; border-left: 3px solid var(--gold); margin-bottom: 12px; }
+  .lim b { color: #fff; font-family: var(--display); }
+  .lim p { margin: 4px 0 0; font-size: 0.95rem; }
+  .nx { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .nx li { padding: 14px 16px 14px 44px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); position: relative; font-size: 0.95rem; }
+  .nx li::before { content: "→"; position: absolute; left: 16px; color: var(--gold); font-weight: 700; }
+
+  .under { background: var(--ink); color: rgba(255, 255, 255, 0.8); }
+  .under h2 { color: #fff; }
+  .under .eyebrow { color: #9fd6d2; }
+  .build { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .build li { padding: 18px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-top: 3px solid var(--gold); font-size: 0.95rem; }
+  .credit { font-size: 0.85rem; color: rgba(255, 255, 255, 0.55); margin-top: 28px; max-width: 90ch; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 56px 0 88px; }
+  .pager a { text-decoration: none; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+  .pager a:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  .pager .right { text-align: right; align-items: flex-end; }
+  .dir { font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .pname { display: flex; align-items: center; gap: 10px; font: 700 1.15rem var(--display); color: var(--ink); }
+  .pname img { border-radius: 8px; }
+
+  @media (max-width: 1100px) {
+    .pipe { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 28px; }
+    .pipe::before { display: none; }
+    .answer-grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+  @media (max-width: 900px) {
+    .meta, .methods, .limits, .split, .pager, .intro-grid { grid-template-columns: 1fr; }
+    .split { gap: 8px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pipe { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .bars li { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+    .role { display: none; }
+    .chart { padding: 20px 18px 16px; }
+  }
+</style>
