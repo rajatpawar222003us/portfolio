@@ -27,11 +27,11 @@ export const projects: Project[] = [
     title: "AI Datacenter Load Growth in PJM",
     kicker: "Causal analysis · Forecasting",
     summary:
-      "A weather-adjusted counterfactual of electricity demand across five PJM zones, which isolates growth that weather doesn't explain. It points to AI datacenter zones running well above baseline.",
+      "A weather-adjusted counterfactual of electricity demand across five PJM zones, which looks for growth that weather and past trends don't explain. AEP stands out since 2025, with a smaller signal in Dominion.",
     stack: ["Python", "LightGBM", "PyTorch", "SHAP", "Streamlit"],
     stats: [
-      { value: "6.7–13.1%", label: "above baseline in datacenter zones" },
-      { value: "55–69%", label: "better than a naive forecast" },
+      { value: "6.7–13.1%", label: "above baseline in Dominion and AEP" },
+      { value: "56–69%", label: "better than a naive forecast" },
     ],
   },
 ];

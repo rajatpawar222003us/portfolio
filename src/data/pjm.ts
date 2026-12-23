@@ -13,28 +13,30 @@ export const zones = [
 export const pipeline = [
   { t: "Collect", d: "Hourly EIA-930 demand for five zones, 2019 to 2026, with zone codes checked against the live API." },
   { t: "Clean", d: "A rolling-median spike detector, gap filling where safe, and a script that proves only the intended rows changed." },
-  { t: "Weather", d: "NOAA daily weather from each zone's stations, turned into heating and cooling degree days." },
+  { t: "Weather", d: "NOAA daily weather for each zone, turned into heating and cooling degree days." },
   { t: "Features", d: "Lags, rolling means, calendar and holiday flags, and weather spread from daily to hourly, each checked by hand." },
-  { t: "Counterfactual", d: "A linear model trained only on pre-2023 weather and calendar, run forward to 2026." },
+  { t: "Counterfactual", d: "A linear model of trend, weather and calendar, trained only on data before 2023 and run forward to 2026." },
   { t: "Forecast", d: "LightGBM with five-fold time-series cross-validation, then a PyTorch LSTM in a fair comparison." },
-  { t: "Explain", d: "SHAP values, checked to rebuild each prediction exactly, to see what the model leans on." },
+  { t: "Explain", d: "SHAP values, spot-checked against the model's own predictions, to see what the forecaster leans on." },
 ];
 
 export const methods = [
-  { t: "Counterfactual regression", m: "Milestone 4", d: "Trained only on data before 2023 and extrapolated forward. Actual demand pulls away from it from 2023 on, and the gap keeps growing." },
-  { t: "LightGBM forecast error", m: "Milestone 5", d: "Even with recent demand as an input, error for Dominion and AEP jumped in the latest test fold while the other three zones stayed flat." },
-  { t: "SHAP attribution", m: "Milestone 7", d: "For Dominion, the time-trend feature's influence clusters at recent summer and winter peaks. Nothing told the model to look for that." },
+  { t: "Counterfactual regression", m: "Main evidence", d: "Trained only on data before 2023 and run forward. AEP's gap grew from 2.7% in 2024 to 17.5% in 2026. Dominion's stayed near zero through 2024, then reached 8.6% in 2026." },
+  { t: "LightGBM forecast error", m: "Supports AEP", d: "Error rose 66% for AEP in the latest test fold, a sign its recent demand really is different. Dominion rose 21%, close to ComEd's 17%, so it adds little there." },
+  { t: "SHAP attribution", m: "Not evidence of growth", d: "Shows what the forecaster relies on, mainly demand an hour earlier. It can't show growth in the test period, because a tree model treats every date after its training data the same." },
 ];
 
 export const limits = [
   { t: "No count of actual datacenters", d: "The structural growth is inferred by ruling out weather and the calendar. It isn't checked against PJM's interconnection queue or capacity data." },
   { t: "The past is assumed to stay the past", d: "Ordinary economic or population growth would also show up as a gap here, and this data alone can't fully separate it from datacenter load." },
   { t: "A small gap everywhere", d: "ComEd, Dayton and Penelec still run slightly above their baselines, which suggests some RTO-wide growth under the zone-specific effect." },
+  { t: "The gap depends on where training ends", d: "Training on data before 2022 instead of 2023 moves AEP from 13.1% to 19.0%, Dominion from 6.7% to 11.7%, and Penelec, the control, from 1.2% to 9.1%." },
+  { t: "Growth before 2023 is hidden", d: "Dominion was already growing from 2019 to 2022, and the model treats that as normal trend. So 6.7% is growth beyond that trend, not Dominion's total datacenter growth." },
 ];
 
 export const next = [
   "Match PJM interconnection queue data against each zone's gap",
-  "Put confidence intervals on the counterfactual gap instead of point estimates",
+  "Add uncertainty ranges that include the choice of model and training cutoff, not only sampling noise",
   "Wait for a longer post-2023 window, which is still shorter than the training period",
   "Run the LSTM fairness comparison on all five zones, not just two",
 ];
@@ -56,12 +58,12 @@ export const chapters: Chapter[] = [
       {
         title: "The finding comes first",
         body: [
-          "The overview leads with the result in plain words: demand in Dominion and AEP has grown more than weather and the calendar can explain.",
+          "The overview leads with the result in plain words: since 2025, demand in AEP, and less so Dominion, has run above its pre-2023 pattern.",
           "Beside it sit four figures: five zones tracked, hourly data from 2019 to 2026, Dominion running 6.7% above its counterfactual since January 2025, and the best forecast beating a naive baseline by 69%.",
         ],
         uses: [
           "AEP, not Dominion, has the largest gap, even though Dominion was the original focus",
-          "Penelec, the control zone with little datacenter activity, shows almost none of it",
+          "Penelec, the control zone with little datacenter activity, averages close to zero",
         ],
         usesLabel: "What to notice",
         img: "pjm/ov_lead",
@@ -153,7 +155,7 @@ export const chapters: Chapter[] = [
         body: [
           "The model uses only trend, weather and calendar features, fit on 2019 to 2022, then run forward with the real weather and calendar of 2023 to 2026. The shaded years are ones it never saw.",
           "It's a linear regression on purpose. A tree model can't extrapolate a trend beyond its training range and would flatten out after 2022. It also leaves out recent demand, so it can't use the new growth to predict the new growth.",
-          "For Dominion, the two lines track closely through 2022, then actual demand pulls above the dashed counterfactual at every peak.",
+          "For Dominion, the two lines track closely through 2022 and stay close through 2024. The gap was -0.5% in 2023 and 1.0% in 2024, then opened to 5.5% in 2025 and 8.6% so far in 2026.",
         ],
         img: "pjm/cf_dom",
         alt: "Dominion's actual demand against the counterfactual, 30-day average, with the 2023 training cutoff marked",
@@ -162,16 +164,16 @@ export const chapters: Chapter[] = [
         title: "AEP runs furthest above its baseline",
         body: [
           "AEP's actual demand has run 13.1% above its counterfactual since 2025, nearly double Dominion's 6.7%.",
-          "That was a surprise partway through, since Dominion was the original focus. It matches PJM's own 2026 long-term load forecast, which named AEP the second-fastest-growing zone in the RTO, right behind Dominion.",
+          "That was a surprise partway through, since Dominion was the original focus. PJM's 2026 long-term forecast also expects fast growth in AEP: 5.3% a year in summer peak over ten years, against 3.6% for PJM as a whole. That forecast looks ahead, so it's context rather than a check on this gap.",
         ],
         img: "pjm/cf_aep",
         alt: "AEP's actual demand pulling well above its counterfactual after 2023",
       },
       {
-        title: "The control zone stays on its line",
+        title: "The control zone averages near zero",
         body: [
-          "Penelec, in Pennsylvania, has very little documented datacenter activity. Its actual demand stays close to the counterfactual after 2023, at 1.2% above since 2025.",
-          "A control that behaves this way is what makes the Dominion and AEP gaps meaningful.",
+          "Penelec, in Pennsylvania, has very little documented datacenter activity. Its actual demand averages 1.2% above the counterfactual since 2025, though single months range from about 5% below to 7% above.",
+          "The control is useful but not perfect. Ending the training data a year earlier raises its gap to 9.1%, so part of any zone's gap comes from the choice of cutoff.",
         ],
         img: "pjm/cf_pn",
         alt: "Penelec's actual demand staying close to its counterfactual after 2023",
@@ -180,6 +182,7 @@ export const chapters: Chapter[] = [
         title: "Every zone's gap, ranked",
         body: [
           "A bar for each zone gives the average gap since 2025: AEP +13.1%, Dominion +6.7%, ComEd +4.0%, Dayton +3.8% and Penelec +1.2%.",
+          "A rough 95% range is 11.1 to 15.0% for AEP, 5.6 to 7.9% for Dominion and -0.3 to 2.6% for Penelec. Those ranges cover sampling noise only. Moving the training cutoff a year earlier shifts the numbers more than that, though AEP stays the largest.",
         ],
         img: "pjm/cf_gaps",
         alt: "AEP's +13.1% card beside a ranked bar chart of all five zones' gaps",
@@ -188,14 +191,14 @@ export const chapters: Chapter[] = [
   },
   {
     title: "Forecasting models",
-    intro: "A second, independent method: a full forecaster that sees everything, including recent demand.",
+    intro: "A different kind of model: a full forecaster that sees everything, including recent demand.",
     steps: [
       {
         title: "LightGBM beats a strong naive baseline",
         body: [
           "LightGBM uses every feature, lags included, and is scored with five-fold time-series cross-validation: each fold trains only on the past and tests on what comes right after.",
-          "It's compared with a naive forecast that repeats the same hour last week, a strong baseline because demand repeats weekly. LightGBM's error is 56% to 69% lower, depending on the zone.",
-          "Error for Dominion and AEP jumped specifically in the most recent fold, the fastest-growing period, while the other zones stayed flat. A different method landed on the same story.",
+          "It's compared with a naive forecast that repeats the same hour last week, a strong baseline because demand repeats weekly. LightGBM's error is 56% to 69% lower, depending on the zone. It sees demand up to the previous hour and the weather that actually happened, so this is hour-ahead prediction, not a day-ahead forecast.",
+          "In the most recent fold, error rose 66% for AEP, which supports the counterfactual there. Dominion rose 21%, but ComEd rose 17%, so it isn't separate confirmation for Dominion.",
         ],
         img: "pjm/m_cv",
         alt: "Improvement tiles for each zone above grouped bars of LightGBM and naive baseline error",
@@ -204,7 +207,7 @@ export const chapters: Chapter[] = [
         title: "A fair fight with an LSTM",
         body: [
           "A first comparison had a PyTorch LSTM beating LightGBM by close to five times. It got a second look instead of a headline.",
-          "The LSTM could see 168 individual hours of history while LightGBM saw three summaries. With the same 168 raw hours, LightGBM's error for Dominion fell from 686 to 177 MWh against the LSTM's 140, a gap of about 15 to 20%.",
+          "The LSTM could see 168 individual hours of history while LightGBM saw three summaries. With the same 168 raw hours, LightGBM's error for Dominion fell from 686 to 177 MWh against the LSTM's 140, a gap of 21%. For AEP the gap was 6%.",
           "Most of the apparent architecture advantage came from how much information each model could see.",
         ],
         img: "pjm/m_lstm",
@@ -214,7 +217,7 @@ export const chapters: Chapter[] = [
   },
   {
     title: "Explaining the model",
-    intro: "SHAP shows what each prediction leaned on. The values were checked first to rebuild every prediction exactly.",
+    intro: "SHAP shows what each prediction leaned on. The values were spot-checked on one prediction per zone before plotting.",
     steps: [
       {
         title: "Demand an hour ago dominates",
@@ -233,10 +236,10 @@ export const chapters: Chapter[] = [
         alt: "Feature importance bars for Dominion with demand_lag_1h far ahead",
       },
       {
-        title: "Growth that shows up at the peaks",
+        title: "A pattern that isn't growth",
         body: [
-          "The dependence plot for days since the start of the data shows how the time trend affects predictions. For Dominion it spikes at summer and winter peaks instead of rising smoothly.",
-          "That fits the counterfactual's finding, found independently: the extra load shows most when the grid is already busiest. AEP's version is smaller and spread more evenly through the year.",
+          "The dependence plot for days since the start of the data spikes at Dominion's summer and winter peaks. I first read that as growth showing up when the grid is busiest.",
+          "It isn't. Every date in the plot comes after the training data, and a tree model treats all such dates the same. Moving the date anywhere in this period changes the prediction by zero. The spikes come from high recent demand, so I removed this as evidence.",
         ],
         img: "pjm/shap_days",
         narrow: true,
@@ -266,14 +269,14 @@ export const chapters: Chapter[] = [
         alt: "Milestone timeline with the first milestones' key details open",
       },
       {
-        title: "Three methods, one answer",
+        title: "What each method can support",
         body: [
-          "A linear counterfactual, a gradient-boosted forecaster and a post-hoc explanation share little mechanically. All three point the same way without being asked to agree, which is more convincing than any one of them alone.",
+          "An earlier version said three methods agreed. On a closer check they don't carry equal weight: the counterfactual is the main evidence, the forecaster's error supports it for AEP, and SHAP explains the forecaster without testing the growth claim.",
         ],
         img: "pjm/c_converge",
         img2: "pjm/c_trio",
         stack: true,
-        alt: "Three methods converging on one result",
+        alt: "The three methods, labeled by what each one supports",
         alt2: "Cards for the counterfactual, the LightGBM error and the SHAP attribution",
       },
       {

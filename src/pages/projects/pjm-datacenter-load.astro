@@ -11,7 +11,7 @@ const ACCENT = "#257de0";
 const top = Math.max(...zones.map((z) => z.gap));
 const total = chapters.reduce((a, c) => a + c.steps.length, 0);
 const lede =
-  "Is AI datacenter growth showing up in the grid? A weather-adjusted counterfactual for five PJM zones separates structural demand growth from hot summers and cold winters, and two more methods check the answer.";
+  "Is AI datacenter growth showing up in the grid? A weather-adjusted counterfactual for five PJM zones separates unusual demand growth from hot summers and cold winters, and shows how far the answer can be trusted.";
 ---
 
 <Base title="AI Datacenter Load Growth in PJM" description={lede}>
@@ -30,7 +30,7 @@ const lede =
       <li><strong>+13.1%</strong><span>AEP above its pre-2023 baseline since 2025</span></li>
       <li><strong>+6.7%</strong><span>Dominion, the original focus</span></li>
       <li><strong>+1.2%</strong><span>Penelec, the control zone</span></li>
-      <li><strong>55–69%</strong><span>lower error than a naive forecast</span></li>
+      <li><strong>56–69%</strong><span>lower hour-ahead error than a naive forecast</span></li>
     </ul>
   </Hero>
 
@@ -38,14 +38,15 @@ const lede =
     <div class="wrap answer-grid">
       <div class="reveal">
         <p class="eyebrow">The short answer</p>
-        <h2>Yes, in the two zones where datacenters are being built</h2>
+        <h2>Probably in AEP, with a smaller signal in Dominion</h2>
         <p class="big">
-          Demand in Dominion and AEP has grown more than weather, seasons and the ordinary trend can explain. The extra
-          growth lines up in timing, place and size with the two zones PJM and industry reporting name as having the
-          heaviest AI datacenter buildout.
+          Since 2025, demand in AEP, and to a lesser extent Dominion, has run above what weather, the calendar and the
+          2019 to 2022 trend would predict. That is consistent with datacenter growth in those zones, but it doesn't
+          prove the cause.
         </p>
         <p>
-          The control zone, Penelec, shows almost none of it. Three methods built on different math all point the same way.
+          The control zone, Penelec, averages close to zero. The size of each gap depends on where the training data ends,
+          but AEP comes out highest at every cutoff tested.
         </p>
       </div>
       <figure class="chart card reveal" aria-label="Average gap above the counterfactual since 2025, by zone">
@@ -63,7 +64,7 @@ const lede =
             </li>
           ))}
         </ol>
-        <figcaption>Gap between actual demand and a model trained only on weather and calendar before 2023.</figcaption>
+        <figcaption>Gap between actual demand and a model of trend, weather and calendar, trained on data before 2023.</figcaption>
       </figure>
     </div>
   </section>
@@ -83,8 +84,8 @@ const lede =
           </p>
           <p>
             The approach: learn how each zone's demand responded to weather and the calendar before 2023, predict what it
-            would be now if that had held, and measure the gap. Then check it with a forecaster and an explanation method
-            that work completely differently.
+            would be now if that had held, and measure the gap. Then compare it with a separate forecaster and
+            test how much the answer depends on the setup.
           </p>
         </div>
       </div>
@@ -127,9 +128,9 @@ const lede =
   <section class="trust">
     <div class="wrap">
       <div class="reveal">
-        <p class="eyebrow">Why I trust it</p>
-        <h2>Three methods, built differently, agree</h2>
-        <p class="lede">None of them was asked to agree with the others.</p>
+        <p class="eyebrow">How far to trust it</p>
+        <h2>One main result, and what backs it up</h2>
+        <p class="lede">The three methods don't carry equal weight. This is what each one can support.</p>
       </div>
       <div class="methods">
         {methods.map((m, i) => (
