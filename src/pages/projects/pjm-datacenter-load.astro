@@ -8,6 +8,7 @@ import { chapters, zones, pipeline, methods, limits, next, built } from "../../d
 import { shot } from "../../lib/shots";
 
 const ACCENT = "#257de0";
+const REPO = "https://github.com/rajatpawar222003us/pjm-datacenter-load";
 const top = Math.max(...zones.map((z) => z.gap));
 const total = chapters.reduce((a, c) => a + c.steps.length, 0);
 const lede =
@@ -21,6 +22,7 @@ const lede =
     <h1>AI Datacenter Load Growth in PJM</h1>
     <p class="question">Is AI datacenter growth showing up in real electricity demand?</p>
     <p class="lede">{lede}</p>
+    <p class="code-link"><a class="btn btn-primary" href={REPO} rel="noopener">View the code on GitHub →</a></p>
     <dl class="meta">
       <div><dt>Role</dt><dd>Data pipeline, modeling, analysis and dashboard</dd></div>
       <div><dt>Stack</dt><dd>Python, pandas, statsmodels, scikit-learn, LightGBM, PyTorch, SHAP, Plotly, Streamlit</dd></div>
@@ -155,6 +157,7 @@ const lede =
       <p class="eyebrow">Under the hood</p>
       <h2>How it's built</h2>
       <ul class="build">{built.map((b) => <li>{b}</li>)}</ul>
+      <p class="code-link"><a class="btn btn-ghost" href={REPO} rel="noopener">Read the code and rerun it →</a></p>
       <p class="credit">
         Demand from the U.S. Energy Information Administration's Form 930 API. Weather from NOAA NCEI GHCN daily summaries.
         An independent project, not produced or endorsed by PJM Interconnection.
@@ -173,6 +176,7 @@ const lede =
   .back:hover { color: #fff; }
   .top { margin-top: 26px; }
   .question { font: 600 1.35rem/1.35 var(--display); color: var(--gold); margin: 14px 0 8px; }
+  .code-link { margin: 24px 0 0; }
   .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 28px 0 0; max-width: 1040px; }
   .meta dt { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
   .meta dd { margin: 4px 0 0; color: rgba(255, 255, 255, 0.85); font-size: 0.95rem; }

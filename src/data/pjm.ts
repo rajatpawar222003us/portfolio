@@ -42,7 +42,7 @@ export const next = [
 ];
 
 export const built = [
-  "Fifteen numbered pipeline scripts, each with its own checks, from the EIA-930 pull through SHAP, plus separate scripts that verify the cleaning, weather gaps and residual spikes.",
+  "Sixteen numbered scripts, from the EIA-930 pull through SHAP and robustness checks, plus separate scripts that verify the cleaning, weather gaps and residual spikes.",
   "A rolling-median spike detector instead of one fixed threshold. It caught a Dominion reading off by about a billion megawatt hours.",
   "The counterfactual is a linear regression on purpose: trees can't extrapolate a trend beyond their training range, so they would flatten out after 2022.",
   "Lag features are left out of the counterfactual, so the model can't use the new growth to predict the new growth.",
